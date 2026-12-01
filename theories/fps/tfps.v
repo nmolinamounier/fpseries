@@ -113,8 +113,7 @@ fixpoint and its compose series.
 *******************************************************************************)
 From Corelib Require Import Setoid.
 From HB Require Import structures.
-From mathcomp Require Import all_boot.
-From mathcomp Require Import ssralg poly polydiv ring_quotient.
+From mathcomp Require Import boot ssralg poly polydiv ring_quotient.
 Require Import auxresults.
 
 Unset SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
@@ -911,7 +910,6 @@ by rewrite !mul_tfps_val /= trXn_mull trXn_mulr commr_polyX.
 Qed.
 
 Lemma commr_tfpsXn f k : GRing.comm f (\X ^+ k).
-Proof.
 Proof. exact/commrX/commr_tfpsX. Qed.
 
 Lemma coef_tfpsXM f i :
@@ -1193,12 +1191,12 @@ Implicit Types (f g : {tfps R n}).
 Fact mul_tfpsC f g : f * g = g * f.
 Proof. by rewrite !mul_tfps_val mulrC. Qed.
 HB.instance Definition _ :=
-  GRing.PzSemiRing_hasCommutativeMul.Build {tfps R n} mul_tfpsC.
+  GRing.SemiRing_hasCommutativeMul.Build {tfps R n} mul_tfpsC.
 
 (* Q: why is this needed ??? *)
 HB.instance Definition _ :=
   GRing.LSemiAlgebra_isComSemiAlgebra.Build R {tfps R n}.
-Let check := {tfps R n} : comSemiAlgType R.
+Let check := {tfps R n} : comNzSemiAlgType R.
 
 Lemma hmul_tfpsC : commutative (@hmul_tfps R n).
 Proof. by move=> f1 f2; apply/tfpsP => i; rewrite !coef_poly mulrC. Qed.
@@ -1426,8 +1424,8 @@ Section Coefficient01Ring.
 Variables (R : nzRingType) (n : nat).
 Implicit Types (f g : {tfps R n}).
 
-Local Notation coeft0_eq0 := (@coeft0_eq0 R n).
-Local Notation coeft0_eq1 := (@coeft0_eq1 R n).
+Local Abbreviation coeft0_eq0 := (@coeft0_eq0 R n).
+Local Abbreviation coeft0_eq1 := (@coeft0_eq1 R n).
 
 Fact coeft0_eq0_idealr : idealr_closed coeft0_eq0.
 Proof.
@@ -3586,7 +3584,7 @@ Hypothesis char_K_is_zero : [pchar K] =i pred0.
 Lemma nat_unit_field : nat_unit K.
 Proof. by move=> i; rewrite unitfE; move: char_K_is_zero => /pcharf0P ->. Qed.
 
-Local Notation nuf := nat_unit_field.
+Local Abbreviation nuf := nat_unit_field.
 
 (* TODO : the three lemma below should be elsewhere *)
 (* as they have nothing to do with power series     *)

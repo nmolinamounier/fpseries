@@ -24,8 +24,7 @@
 \(x, y\in S\) there is a \(z\in S\) such that \(x\leq z\) and \(y\leq z\).
 *******************************************************************************)
 From HB Require Import structures.
-From mathcomp Require Import all_boot.
-From mathcomp Require Import order.
+From mathcomp Require Import boot order.
 
 Require Import natbar.
 
@@ -42,15 +41,15 @@ Definition directed (T : Type) (R : T -> T -> bool) :=
   forall x y : T, { z | R x z & R y z }.
 
 (** TODO : I'm not using anti-symmetry, i.e.: directed sets can be preorders *)
-HB.mixin Record Directed d T of Order.POrder d T := {
-  directedP : directed (T := T) <=%O
+HB.mixin Record Directed d T & Order.POrder d T := {
+  directedP : @directed T <=%O
 }.
 #[short(type="dirType")]
 HB.structure Definition DirectedType d :=
   { T of Directed d T & Order.POrder d T }.
 
-HB.factory Record Lattice_isDirected d T of Order.Lattice d T := { }.
-HB.builders Context d T of Lattice_isDirected d T.
+HB.factory Record Lattice_isDirected d T & Order.Lattice d T := { }.
+HB.builders Context d T & Lattice_isDirected d T.
 
 Fact lattice_directed : directed (T := T) <=%O.
 Proof. by move=> x y; exists (x `|` y); [apply: leUl |apply: leUr]. Qed.

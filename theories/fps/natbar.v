@@ -27,8 +27,7 @@ order canonical structures.
 
 *******************************************************************************)
 From HB Require Import structures.
-From mathcomp Require Import all_boot.
-From mathcomp Require Import order ssralg.
+From mathcomp Require Import boot order ssralg.
 
 
 Set Implicit Arguments.

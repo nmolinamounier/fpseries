@@ -107,16 +107,12 @@ comUnitAlgInvLimType Sys == inverse limits of commutative algebras with
 
 *******************************************************************************)
 From HB Require Import structures.
-From mathcomp Require Import all_boot order ssralg.
+From mathcomp Require Import boot order ssralg.
 From mathcomp Require Import boolp classical_sets.
 
 Require Import natbar directed.
 
-Unset SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
-
-Import GRing.Theory.
-Import Order.Syntax.
-Import Order.Theory.
+Import GRing.Theory Order.Syntax Order.Theory.
 
 Set Implicit Arguments.
 Unset Strict Implicit.
@@ -166,10 +162,10 @@ Qed.
 (** Make sure the following definitions depend on the system and not only  *)
 (** on the morphisms. This is needed to triger the unification in the      *)
 (** notation {invlim S} and to get the inhabitant of I.                    *)
-Definition isthread of is_invsys := fun thr : forall i, Obj i =>
+Definition isthread & is_invsys := fun thr : forall i, Obj i =>
   forall i j, forall (Hij : i <= j), bonding Hij (thr j) = thr i.
 
-Definition cone of is_invsys := fun T (mors : forall i, T -> Obj i) =>
+Definition cone & is_invsys := fun T (mors : forall i, T -> Obj i) =>
   forall i j, forall (Hij : i <= j), bonding Hij \o mors j =1 mors i.
 
 Lemma coneE Sys T (mors : forall i, T -> Obj i) : cone Sys mors ->
@@ -189,11 +185,9 @@ End InverseSystem.
 (***************************************************************************)
 Open Scope ring_scope.
 
-
-#[key="ilT"]
 HB.mixin Record isInvLim disp (I : porderType disp) (Obj : I -> Type)
     (bonding : forall i j, i <= j -> Obj j -> Obj i) (Sys : is_invsys bonding)
-  ilT of Choice ilT := {
+  ilT & Choice ilT := {
     invlim_proj : forall i, ilT -> Obj i;
     invlim_ind  : forall (T : Type) (f : forall i, T -> Obj i),
       (cone Sys f) -> T -> ilT;
@@ -353,11 +347,10 @@ End InvLimitEqType.
 (** in mathcomp.                                                            *)
 (****************************************************************************)
 
-#[key="ilT"]
 HB.mixin Record isNmoduleInvLim disp (I : porderType disp) (Obj : I -> nmodType)
     (bonding : forall i j, i <= j -> {additive Obj j -> Obj i})
     (Sys : is_invsys bonding)
-    (ilT : Type) of InvLim disp Sys ilT & GRing.Nmodule ilT := {
+    (ilT : Type) & InvLim disp Sys ilT & GRing.Nmodule ilT := {
   ilproj_is_nmod_morphism :
     forall i, nmod_morphism ('pi[ilT]_i)
   }.
@@ -423,7 +416,7 @@ HB.mixin Record isPzSemiRingInvLim
     (Obj : I -> pzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-    (ilT : Type) of InvLim disp Sys ilT & GRing.PzSemiRing ilT := {
+    (ilT : Type) & InvLim disp Sys ilT & GRing.PzSemiRing ilT := {
   ilproj_is_monoid_morphism :
     forall i, monoid_morphism ('pi[ilT]_i)
   }.
@@ -636,7 +629,7 @@ HB.mixin Record isLSemiModuleInvLim
     (Obj : I -> lSemiModType R)
     (bonding : forall i j, i <= j -> {linear Obj j -> Obj i})
     (Sys : is_invsys bonding)
-    (ilT : Type) of InvLim disp Sys ilT & GRing.LSemiModule R ilT := {
+    (ilT : Type) & InvLim disp Sys ilT & GRing.LSemiModule R ilT := {
   ilproj_is_semilinear :
     forall i, semilinear ('pi[ilT]_i)
   }.
@@ -703,20 +696,20 @@ HB.structure Definition LmoduleInvLim
 HB.structure Definition LSemiAlgebraInvLim
     (R : nzSemiRingType)
     disp (I : porderType disp)
-    (Obj : I -> lSemiAlgType R)
+    (Obj : I -> pzLSemiAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
   := {
     ilT of PzSemiRingInvLim disp Sys ilT
     & LSemiModuleInvLim R Sys ilT
-    & GRing.LSemiAlgebra R ilT
+    & GRing.PzLSemiAlgebra R ilT
   }.
 
 Section LSemiAlgInvLimTheory.
 
 Variable (R : nzSemiRingType).
 Variables (disp : _) (I : porderType disp).
-Variable Obj : I -> lSemiAlgType R.
+Variable Obj : I -> pzLSemiAlgType R.
 Variable bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i}.
 Variable Sys : is_invsys bonding.
 Variable ilT : lSemiAlgInvLimType Sys.
@@ -727,7 +720,7 @@ Variable ilT : lSemiAlgInvLimType Sys.
 
 Section UniversalProperty.
 
-Variable (T : lSemiAlgType R) (f : forall i, {lrmorphism T -> Obj i}).
+Variable (T : pzLSemiAlgType R) (f : forall i, {lrmorphism T -> Obj i}).
 Hypothesis Hcone : cone Sys f.
 
 (* Rebuild the various instances on a lalgtype. *)
@@ -742,13 +735,13 @@ End LSemiAlgInvLimTheory.
 HB.structure Definition LalgebraInvLim
     (R : nzRingType)
     disp (I : porderType disp)
-    (Obj : I -> lalgType R)
+    (Obj : I -> pzLalgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
   := {
     ilT of PzRingInvLim disp Sys ilT
     & LmoduleInvLim R Sys ilT
-    & GRing.Lalgebra R ilT
+    & GRing.PzLalgebra R ilT
   }.
 
 
@@ -756,12 +749,12 @@ HB.structure Definition LalgebraInvLim
 HB.structure Definition SemiAlgebraInvLim
     (R : nzSemiRingType)
     disp (I : porderType disp)
-    (Obj : I -> semiAlgType R)
+    (Obj : I -> pzSemiAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
   := {
     ilT of LSemiAlgebraInvLim _ Sys ilT
-    & GRing.SemiAlgebra R ilT
+    & GRing.PzSemiAlgebra R ilT
   }.
 
 
@@ -769,12 +762,12 @@ HB.structure Definition SemiAlgebraInvLim
 HB.structure Definition AlgebraInvLim
     (R : nzRingType)
     disp (I : porderType disp)
-    (Obj : I -> algType R)
+    (Obj : I -> pzAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
   := {
     ilT of LalgebraInvLim _ Sys ilT
-    & GRing.Algebra R ilT
+    & GRing.PzAlgebra R ilT
   }.
 
 
@@ -782,12 +775,12 @@ HB.structure Definition AlgebraInvLim
 HB.structure Definition ComSemiAlgebraInvLim
     (R : nzSemiRingType)
     disp (I : porderType disp)
-    (Obj : I -> comSemiAlgType R)
+    (Obj : I -> comPzSemiAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
   := {
     ilT of SemiAlgebraInvLim _ Sys ilT
-    & GRing.ComSemiAlgebra R ilT
+    & GRing.ComPzSemiAlgebra R ilT
   }.
 
 
@@ -795,12 +788,12 @@ HB.structure Definition ComSemiAlgebraInvLim
 HB.structure Definition ComAlgebraInvLim
     (R : nzRingType)
     disp (I : porderType disp)
-    (Obj : I -> comAlgType R)
+    (Obj : I -> comPzAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
   := {
     ilT of AlgebraInvLim _ Sys ilT
-    & GRing.ComAlgebra R ilT
+    & GRing.ComPzAlgebra R ilT
   }.
 
 
@@ -843,13 +836,13 @@ HB.factory Record InvLim_isNmodInvLim
     (Obj : I -> nmodType)
     (bonding : forall i j, i <= j -> {additive Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     disp (I : porderType disp)
     (Obj : I -> nmodType)
     (bonding : forall i j, i <= j -> {additive Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isNmodInvLim _ _ _ _ Sys ilT.
+  ilT & InvLim_isNmodInvLim _ _ _ _ Sys ilT.
 
 Implicit Type x y : ilT.
 
@@ -883,13 +876,13 @@ HB.factory Record InvLim_isZmodInvLim
     (Obj : I -> zmodType)
     (bonding : forall i j, i <= j -> {additive Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     disp (I : porderType disp)
     (Obj : I -> zmodType)
     (bonding : forall i j, i <= j -> {additive Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isZmodInvLim _ _ _ _ Sys ilT.
+  ilT & InvLim_isZmodInvLim _ _ _ _ Sys ilT.
 
 Implicit Type x y : ilT.
 
@@ -912,13 +905,13 @@ HB.factory Record InvLim_isPzSemiRingInvLim
     (Obj : I -> pzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     disp (I : porderType disp)
     (Obj : I -> pzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isPzSemiRingInvLim _ _ _ _ Sys ilT.
+  ilT & InvLim_isPzSemiRingInvLim _ _ _ _ Sys ilT.
 
 HB.instance Definition _ :=
   InvLim_isNmodInvLim.Build _ _ _ _ Sys ilT.
@@ -964,13 +957,13 @@ HB.factory Record InvLim_isNzSemiRingInvLim
     (Obj : I -> nzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     disp (I : porderType disp)
     (Obj : I -> nzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isNzSemiRingInvLim _ _ _ _ Sys ilT.
+  ilT & InvLim_isNzSemiRingInvLim _ _ _ _ Sys ilT.
 
 HB.instance Definition _ :=
   InvLim_isPzSemiRingInvLim.Build _ _ _ _ Sys ilT.
@@ -991,13 +984,13 @@ HB.factory Record InvLim_isPzRingInvLim
     (Obj : I -> pzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     disp (I : porderType disp)
     (Obj : I -> pzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isPzRingInvLim _ _ _ _ Sys ilT.
+  ilT & InvLim_isPzRingInvLim _ _ _ _ Sys ilT.
 HB.instance Definition _ :=
   InvLim_isZmodInvLim.Build _ _ _ _ Sys ilT.
 HB.instance Definition _ :=
@@ -1011,13 +1004,13 @@ HB.factory Record InvLim_isNzRingInvLim
     (Obj : I -> nzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     disp (I : porderType disp)
     (Obj : I -> nzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isNzRingInvLim _ _ _ _ Sys ilT.
+  ilT & InvLim_isNzRingInvLim _ _ _ _ Sys ilT.
 HB.instance Definition _ :=
   InvLim_isZmodInvLim.Build _ _ _ _ Sys ilT.
 HB.instance Definition _ :=
@@ -1031,13 +1024,13 @@ HB.factory Record InvLim_isComPzSemiRingInvLim
     (Obj : I -> comPzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     disp (I : porderType disp)
     (Obj : I -> comPzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isComPzSemiRingInvLim _ _ _ _ Sys ilT.
+  ilT & InvLim_isComPzSemiRingInvLim _ _ _ _ Sys ilT.
 
 Implicit Type x y : ilT.
 
@@ -1047,7 +1040,7 @@ HB.instance Definition _ :=
 Fact ilmulC x y : x * y = y * x.
 Proof. by apply invlimE=> i; rewrite !rmorphM mulrC. Qed.
 HB.instance Definition _ :=
-  GRing.PzSemiRing_hasCommutativeMul.Build ilT ilmulC.
+  GRing.SemiRing_hasCommutativeMul.Build ilT ilmulC.
 Let check := ilT : comPzSemiRingInvLimType Sys.
 Let check2 := ilT : comPzSemiRingType.
 HB.end.
@@ -1058,13 +1051,13 @@ HB.factory Record InvLim_isComNzSemiRingInvLim
     (Obj : I -> comNzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     disp (I : porderType disp)
     (Obj : I -> comNzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isComNzSemiRingInvLim _ _ _ _ Sys ilT.
+  ilT & InvLim_isComNzSemiRingInvLim _ _ _ _ Sys ilT.
 HB.instance Definition _ :=
   InvLim_isNzSemiRingInvLim.Build _ _ _ _ Sys ilT.
 HB.instance Definition _ :=
@@ -1079,13 +1072,13 @@ HB.factory Record InvLim_isComPzRingInvLim
     (Obj : I -> comPzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     disp (I : porderType disp)
     (Obj : I -> comPzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isComPzRingInvLim _ _ _ _ Sys ilT.
+  ilT & InvLim_isComPzRingInvLim _ _ _ _ Sys ilT.
 HB.instance Definition _ :=
   InvLim_isPzRingInvLim.Build _ _ _ _ Sys ilT.
 HB.instance Definition _ :=
@@ -1100,13 +1093,13 @@ HB.factory Record InvLim_isComNzRingInvLim
     (Obj : I -> comNzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     disp (I : porderType disp)
     (Obj : I -> comNzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isComNzRingInvLim _ _ _ _ Sys ilT.
+  ilT & InvLim_isComNzRingInvLim _ _ _ _ Sys ilT.
 HB.instance Definition _ :=
   InvLim_isNzRingInvLim.Build _ _ _ _ Sys ilT.
 HB.instance Definition _ :=
@@ -1121,13 +1114,13 @@ HB.factory Record InvLim_isUnitRingInvLim
     (Obj : I -> unitRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     disp (I : porderType disp)
     (Obj : I -> unitRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isUnitRingInvLim _ _ _ _ Sys ilT.
+  ilT & InvLim_isUnitRingInvLim _ _ _ _ Sys ilT.
 
 Implicit Type x y : ilT.
 
@@ -1178,13 +1171,13 @@ HB.factory Record InvLim_isComUnitRingInvLim
     (Obj : I -> comUnitRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     disp (I : porderType disp)
     (Obj : I -> comUnitRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isComUnitRingInvLim _ _ _ _ Sys ilT.
+  ilT & InvLim_isComUnitRingInvLim _ _ _ _ Sys ilT.
 HB.instance Definition _ :=
   InvLim_isUnitRingInvLim.Build _ _ _ _ Sys ilT.
 HB.instance Definition _ :=
@@ -1198,13 +1191,13 @@ HB.factory Record InvLim_isIDomainInvLim
     (Obj : I -> idomainType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> idomainType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isIDomainInvLim _ _ _ _ Sys ilT.
+  ilT & InvLim_isIDomainInvLim _ _ _ _ Sys ilT.
 
 Implicit Type x y : ilT.
 
@@ -1238,13 +1231,13 @@ HB.factory Record InvLim_isFieldInvLim
     (Obj : I -> fieldType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> fieldType)
     (bonding : forall i j, i <= j -> {rmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isFieldInvLim _ _ _ _ Sys ilT.
+  ilT & InvLim_isFieldInvLim _ _ _ _ Sys ilT.
 
 HB.instance Definition _ :=
   InvLim_isIDomainInvLim.Build _ _ _ _ Sys ilT.
@@ -1271,14 +1264,14 @@ HB.factory Record InvLim_isLSemiModuleInvLim
     (Obj : I -> lSemiModType R)
     (bonding : forall i j, i <= j -> {linear Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     (R : pzSemiRingType)
     disp (I : porderType disp)
     (Obj : I -> lSemiModType R)
     (bonding : forall i j, i <= j -> {linear Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isLSemiModuleInvLim R _ _ _ _ Sys ilT.
+  ilT & InvLim_isLSemiModuleInvLim R _ _ _ _ Sys ilT.
 
 Implicit Type (x y : ilT) (r : R).
 
@@ -1324,14 +1317,14 @@ HB.factory Record InvLim_isLmoduleInvLim
     (Obj : I -> lmodType R)
     (bonding : forall i j, i <= j -> {linear Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     (R : pzRingType)
     disp (I : porderType disp)
     (Obj : I -> lmodType R)
     (bonding : forall i j, i <= j -> {linear Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isLmoduleInvLim R _ _ _ _ Sys ilT.
+  ilT & InvLim_isLmoduleInvLim R _ _ _ _ Sys ilT.
 
 HB.instance Definition _ :=
   InvLim_isLSemiModuleInvLim.Build R _ _ _ _ Sys ilT.
@@ -1344,17 +1337,17 @@ HB.end.
 HB.factory Record InvLim_isLSemiAlgebraInvLim
     (R : nzSemiRingType)
     disp (I : porderType disp)
-    (Obj : I -> lSemiAlgType R)
+    (Obj : I -> nzLSemiAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     (R : nzSemiRingType)
     disp (I : porderType disp)
-    (Obj : I -> lSemiAlgType R)
+    (Obj : I -> nzLSemiAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isLSemiAlgebraInvLim R _ _ _ _ Sys ilT.
+  ilT & InvLim_isLSemiAlgebraInvLim R _ _ _ _ Sys ilT.
 
 Implicit Type (x y : ilT) (r : R).
 
@@ -1376,17 +1369,17 @@ HB.end.
 HB.factory Record InvLim_isLalgebraInvLim
     (R : nzRingType)
     disp (I : porderType disp)
-    (Obj : I -> lalgType R)
+    (Obj : I -> nzLalgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     (R : nzRingType)
     disp (I : porderType disp)
-    (Obj : I -> lalgType R)
+    (Obj : I -> nzLalgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isLalgebraInvLim R _ _ _ _ Sys ilT.
+  ilT & InvLim_isLalgebraInvLim R _ _ _ _ Sys ilT.
 
 Implicit Type (x y : ilT) (r : R).
 
@@ -1401,17 +1394,17 @@ HB.end.
 HB.factory Record InvLim_isSemiAlgebraInvLim
     (R : nzSemiRingType)
     disp (I : porderType disp)
-    (Obj : I -> semiAlgType R)
+    (Obj : I -> nzSemiAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     (R : nzSemiRingType)
     disp (I : porderType disp)
-    (Obj : I -> semiAlgType R)
+    (Obj : I -> nzSemiAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isSemiAlgebraInvLim R _ _ _ _ Sys ilT.
+  ilT & InvLim_isSemiAlgebraInvLim R _ _ _ _ Sys ilT.
 
 Implicit Type (x y : ilT) (r : R).
 
@@ -1431,17 +1424,17 @@ HB.end.
 HB.factory Record InvLim_isAlgebraInvLim
     (R : nzRingType)
     disp (I : porderType disp)
-    (Obj : I -> algType R)
+    (Obj : I -> nzAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim _ Sys ilT := {}.
+  ilT & InvLim _ Sys ilT := {}.
 HB.builders Context
     (R : nzRingType)
     disp (I : porderType disp)
-    (Obj : I -> algType R)
+    (Obj : I -> nzAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i})
     (Sys : is_invsys bonding)
-  ilT of InvLim_isAlgebraInvLim R _ _ _ _ Sys ilT.
+  ilT & InvLim_isAlgebraInvLim R _ _ _ _ Sys ilT.
 
 HB.instance Definition _ :=
   InvLim_isSemiAlgebraInvLim.Build R _ _ _ _ Sys ilT.
@@ -1664,7 +1657,7 @@ End LModule.
 
 Section LSemiAlgebra.
 Variables (R : nzSemiRingType).
-Variable Obj : I -> lSemiAlgType R.
+Variable Obj : I -> nzLSemiAlgType R.
 Variable bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i}.
 Variable Sys : is_invsys bonding.
 HB.instance Definition _ :=
@@ -1674,7 +1667,7 @@ End LSemiAlgebra.
 
 Section LAlgebra.
 Variables (R : nzRingType).
-Variable Obj : I -> lalgType R.
+Variable Obj : I -> nzLalgType R.
 Variable bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i}.
 Variable Sys : is_invsys bonding.
 HB.instance Definition _ :=
@@ -1684,7 +1677,7 @@ End LAlgebra.
 
 Section SemiAlgebra.
 Variables (R : nzSemiRingType).
-Variable Obj : I -> semiAlgType R.
+Variable Obj : I -> nzSemiAlgType R.
 Variable bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i}.
 Variable Sys : is_invsys bonding.
 HB.instance Definition _ :=
@@ -1694,7 +1687,7 @@ End SemiAlgebra.
 
 Section Algebra.
 Variables (R : nzRingType).
-Variable Obj : I -> algType R.
+Variable Obj : I -> nzAlgType R.
 Variable bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i}.
 Variable Sys : is_invsys bonding.
 HB.instance Definition _ :=
@@ -1704,7 +1697,7 @@ End Algebra.
 
 Section ComSemiAlgebra.
 Variables (R : nzSemiRingType).
-Variable Obj : I -> comSemiAlgType R.
+Variable Obj : I -> comNzSemiAlgType R.
 Variable bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i}.
 Variable Sys : is_invsys bonding.
 HB.instance Definition _ := InvLim.on {invlim Sys}.
@@ -1713,7 +1706,7 @@ End ComSemiAlgebra.
 
 Section ComAlgebra.
 Variables (R : nzRingType).
-Variable Obj : I -> comAlgType R.
+Variable Obj : I -> comNzAlgType R.
 Variable bonding : forall i j, i <= j -> {lrmorphism Obj j -> Obj i}.
 Variable Sys : is_invsys bonding.
 HB.instance Definition _ := InvLim.on {invlim Sys}.
@@ -1725,7 +1718,7 @@ Variables (R : unitRingType).
 Variable Obj : I -> unitAlgType R.
 Variable bonding : forall i j, (i <= j)%O -> {lrmorphism Obj j -> Obj i}.
 Variable Sys : is_invsys bonding.
-HB.instance Definition _ := GRing.Algebra.on {invlim Sys}.
+HB.instance Definition _ := GRing.NzAlgebra.on {invlim Sys}.
 Let test := {invlim Sys} : unitAlgType R.
 End UnitAlgebra.
 
@@ -1734,7 +1727,7 @@ Variables (R : comUnitRingType).
 Variable Obj : I -> comUnitAlgType R.
 Variable bonding : forall i j, (i <= j)%O -> {lrmorphism Obj j -> Obj i}.
 Variable Sys : is_invsys bonding.
-HB.instance Definition _ := GRing.Algebra.on {invlim Sys}.
+HB.instance Definition _ := GRing.NzAlgebra.on {invlim Sys}.
 Let test : comUnitAlgInvLimType Sys := {invlim Sys}.
 End ComUnitAlgebra.
 

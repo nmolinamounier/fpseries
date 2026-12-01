@@ -35,7 +35,7 @@ We also define
 
 *******************************************************************************)
 From HB Require Import structures.
-From mathcomp Require Import all_boot order ssralg.
+From mathcomp Require Import boot order ssralg.
 From mathcomp Require Import boolp classical_sets.
 
 Require Import natbar directed dirlim_constr.
@@ -62,7 +62,7 @@ HB.factory Record isDirLim_classical
     disp (I : dirType disp)
     (Obj : I -> Type) (bonding : forall i j, i <= j -> Obj i -> Obj j)
     (Sys : is_dirsys bonding)
-  dlT of Choice dlT := {
+  dlT & Choice dlT := {
     dirlim_inj i : Obj i -> dlT;
     dirlim_ind T (f : forall i, Obj i -> T) (Hcone : cocone Sys f) : dlT -> T;
     dlinjP : cocone Sys dirlim_inj;
@@ -77,7 +77,7 @@ HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> Type) (bonding : forall i j, i <= j -> Obj i -> Obj j)
     (Sys : is_dirsys bonding)
-  dlT of isDirLim_classical disp I Obj bonding Sys dlT.
+  dlT & isDirLim_classical disp I Obj bonding Sys dlT.
 
 Lemma cocone_dsyseq u :
   cocone Sys (fun j (v : Obj j) => `[< dsysequal Sys u (existT Obj j v) >]).
@@ -201,13 +201,13 @@ HB.factory Record DirLim_isUnitRingDirLim
     (Obj : I -> unitRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> unitRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isUnitRingDirLim _ _ _ _ Sys dlT.
+  dlT & DirLim_isUnitRingDirLim _ _ _ _ Sys dlT.
 
 Implicit Type x y : dlT.
 
@@ -236,13 +236,13 @@ HB.factory Record DirLim_isComUnitRingDirLim
     (Obj : I -> comUnitRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> comUnitRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isComUnitRingDirLim _ _ _ _ Sys dlT.
+  dlT & DirLim_isComUnitRingDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ := DirLim_isUnitRingDirLim.Build _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   PzSemiRingDirLim_isComPzSemiRingDirLim.Build _ _ _ _ Sys dlT.
@@ -254,13 +254,13 @@ HB.factory Record DirLim_isIDomainDirLim
     (Obj : I -> idomainType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> idomainType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isIDomainDirLim _ _ _ _ Sys dlT.
+  dlT & DirLim_isIDomainDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   DirLim_isComUnitRingDirLim.Build _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
@@ -273,13 +273,13 @@ HB.factory Record DirLim_isFieldDirLim
     (Obj : I -> fieldType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> fieldType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isFieldDirLim _ _ _ _ Sys dlT.
+  dlT & DirLim_isFieldDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   DirLim_isIDomainDirLim.Build _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
@@ -329,7 +329,7 @@ Section UniversalProperty.
 
 Variable (T : Type) (f : forall i, Obj i -> T).
 
-Definition dlind_impl of cocone Sys f := fun x => f (projT2 (repr x)).
+Definition dlind_impl & cocone Sys f := fun x => f (projT2 (repr x)).
 
 Hypothesis Hcone : cocone Sys f.
 
@@ -515,7 +515,7 @@ End LModule.
 
 Section LSemiAlgebra.
 Variables (R : nzSemiRingType).
-Variable Obj : I -> lSemiAlgType R.
+Variable Obj : I -> nzLSemiAlgType R.
 Variable bonding : forall i j, (i <= j)%O -> {lrmorphism Obj i -> Obj j}.
 Variable Sys : is_dirsys bonding.
 HB.instance Definition _ :=
@@ -524,7 +524,7 @@ End LSemiAlgebra.
 
 Section Lalgebra.
 Variables (R : nzRingType).
-Variable Obj : I -> lalgType R.
+Variable Obj : I -> nzLalgType R.
 Variable bonding : forall i j, (i <= j)%O -> {lrmorphism Obj i -> Obj j}.
 Variable Sys : is_dirsys bonding.
 HB.instance Definition _ :=
@@ -533,7 +533,7 @@ End Lalgebra.
 
 Section SemiAlgebra.
 Variables (R : nzSemiRingType).
-Variable Obj : I -> semiAlgType R.
+Variable Obj : I -> nzSemiAlgType R.
 Variable bonding : forall i j, (i <= j)%O -> {lrmorphism Obj i -> Obj j}.
 Variable Sys : is_dirsys bonding.
 HB.instance Definition _ :=
@@ -542,7 +542,7 @@ End SemiAlgebra.
 
 Section Alg.
 Variables (R : nzRingType).
-Variable Obj : I -> algType R.
+Variable Obj : I -> nzAlgType R.
 Variable bonding : forall i j, (i <= j)%O -> {lrmorphism Obj i -> Obj j}.
 Variable Sys : is_dirsys bonding.
 HB.instance Definition _ :=
@@ -560,7 +560,7 @@ End UnitAlgebra.
 
 Section ComAlgebra.
 Variables (R : nzRingType).
-Variable Obj : I -> comAlgType R.
+Variable Obj : I -> comNzAlgType R.
 Variable bonding : forall i j, (i <= j)%O -> {lrmorphism Obj i -> Obj j}.
 Variable Sys : is_dirsys bonding.
 HB.instance Definition _ := DirLim.on {dirlim Sys}.

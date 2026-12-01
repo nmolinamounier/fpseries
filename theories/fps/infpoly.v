@@ -17,7 +17,7 @@
 (******************************************************************************)
 (** An example of direct limits                                               *)
 From HB Require Import structures.
-From mathcomp Require Import all_boot ssralg.
+From mathcomp Require Import boot ssralg.
 From mathcomp Require Import freeg mpoly.
 From mathcomp Require Import boolp classical_sets.
 From mathcomp Require Import order.
@@ -106,7 +106,7 @@ Qed.
 
 Section DirectSys.
 
-Definition cnvarbond (m n : nat) of (m <= n)%O := @cnvar n m.
+Definition cnvarbond (m n : nat) & (m <= n)%O := @cnvar n m.
 Definition infpoly_sys :=
   @IsDirSys _ _ _ cnvarbond 0%N (fun m _ => @cnvar_id m) cnvar_compat.
 

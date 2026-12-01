@@ -99,16 +99,13 @@ comUnitAlgDirLimType Sys == direct limits of commutative algebras with
                            The HB class is called ComUnitAlgebraDirLim
 *******************************************************************************)
 From HB Require Import structures.
-From mathcomp Require Import all_boot order ssralg.
+From mathcomp Require Import boot order ssralg.
 
 Require Import natbar directed.
 
 Unset SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
 
-Import GRing.Theory.
-Import Order.Syntax.
-Import Order.Theory.
-
+Import GRing.Theory Order.Syntax Order.Theory.
 
 Set Implicit Arguments.
 Unset Strict Implicit.
@@ -153,7 +150,7 @@ Qed.
 (** Make sure the following definitions depend on the system and not only  *)
 (** on the morphisms. This is needed to triger the unification in the      *)
 (** notation {dirlim S} and to get the inhabitant of I.                    *)
-Definition cocone of is_dirsys :=
+Definition cocone & is_dirsys :=
   fun T (mors : forall i, Obj i -> T) =>
     forall i j, forall (Hij : i <= j), mors j \o bonding Hij =1 mors i.
 
@@ -237,7 +234,7 @@ HB.mixin Record isDirLim
     disp (I : dirType disp)
     (Obj : I -> Type) (bonding : forall i j, i <= j -> Obj i -> Obj j)
     (Sys : is_dirsys bonding)
-  dlT of Choice dlT := {
+  dlT & Choice dlT := {
     dirlim_inj i : Obj i -> dlT;
     dirlim_ind T (f : forall i, Obj i -> T) (Hcone : cocone Sys f) : dlT -> T;
     dirlim_eq i (u : Obj i) j (v : Obj j) :
@@ -400,7 +397,7 @@ HB.mixin Record isNmoduleDirLim
     (Obj : I -> nmodType)
     (bonding : forall i j, i <= j -> {additive Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-    (dlT : Type) of DirLim disp Sys dlT & GRing.Nmodule dlT := {
+    (dlT : Type) & DirLim disp Sys dlT & GRing.Nmodule dlT := {
   dlinj_is_nmod_morphism :
     forall i, nmod_morphism ('inj[dlT]_i)
   }.
@@ -504,7 +501,7 @@ HB.mixin Record isPzSemiRingDirLim
     (Obj : I -> pzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-    (dlT : Type) of DirLim disp Sys dlT & GRing.PzSemiRing dlT := {
+    (dlT : Type) & DirLim disp Sys dlT & GRing.PzSemiRing dlT := {
   dlinj_is_monoid_morphism :
     forall i, monoid_morphism ('inj[dlT]_i)
   }.
@@ -739,7 +736,7 @@ HB.mixin Record isLSemiModuleDirLim
     (Obj : I -> lSemiModType R)
     (bonding : forall i j, i <= j -> {linear Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-    (dlT : Type) of DirLim disp Sys dlT & GRing.LSemiModule R dlT := {
+    (dlT : Type) & DirLim disp Sys dlT & GRing.LSemiModule R dlT := {
   dlinj_is_semilinear :
     forall i, semilinear ('inj[dlT]_i)
   }.
@@ -807,11 +804,11 @@ HB.structure Definition LmoduleDirLim
 HB.structure Definition LSemiAlgebraDirLim
     (R : nzSemiRingType)
     disp (I : dirType disp)
-    (Obj : I -> lSemiAlgType R)
+    (Obj : I -> nzLSemiAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
   := {
-    dlT of GRing.LSemiAlgebra R dlT
+    dlT of GRing.NzLSemiAlgebra R dlT
     & NzSemiRingDirLim _ Sys dlT
     & LSemiModuleDirLim _ Sys dlT
   }.
@@ -820,7 +817,7 @@ Section LSemiAlgebraDirLimTheory.
 
 Variable (R : nzSemiRingType).
 Variables (disp : _) (I : dirType disp).
-Variable Obj : I -> lSemiAlgType R.
+Variable Obj : I -> nzLSemiAlgType R.
 Variable bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j}.
 Variable Sys : is_dirsys bonding.
 Variable dlT : lSemiAlgDirLimType Sys.
@@ -832,7 +829,7 @@ Let checkinj := fun i => 'inj[dlT]_i : {lrmorphism Obj i -> dlT}.
 (** The universal induced map is a L-semi-algebra morphism *)
 Section UniversalProperty.
 
-Variable (T : lSemiAlgType R) (f : forall i, {lrmorphism Obj i -> T}).
+Variable (T : nzLSemiAlgType R) (f : forall i, {lrmorphism Obj i -> T}).
 Hypothesis Hcone : cocone Sys f.
 
 (* Rebuild the various instances on a lalgtype. *)
@@ -846,11 +843,11 @@ End LSemiAlgebraDirLimTheory.
 HB.structure Definition LalgebraDirLim
     (R : nzRingType)
     disp (I : dirType disp)
-    (Obj : I -> lalgType R)
+    (Obj : I -> nzLalgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
   := {
-    dlT of GRing.Lalgebra R dlT
+    dlT of GRing.NzLalgebra R dlT
     & PzRingDirLim _ Sys dlT
     & LmoduleDirLim _ Sys dlT
   }.
@@ -860,11 +857,11 @@ HB.structure Definition LalgebraDirLim
 HB.structure Definition SemiAlgebraDirLim
     (R : nzSemiRingType)
     disp (I : dirType disp)
-    (Obj : I -> semiAlgType R)
+    (Obj : I -> nzSemiAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
   := {
-    dlT of GRing.SemiAlgebra R dlT
+    dlT of GRing.NzSemiAlgebra R dlT
     & PzSemiRingDirLim _ Sys dlT
     & LSemiModuleDirLim _ Sys dlT
   }.
@@ -874,11 +871,11 @@ HB.structure Definition SemiAlgebraDirLim
 HB.structure Definition AlgebraDirLim
     (R : nzRingType)
     disp (I : dirType disp)
-    (Obj : I -> algType R)
+    (Obj : I -> nzAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
   := {
-    dlT of GRing.Algebra R dlT
+    dlT of GRing.NzAlgebra R dlT
     & PzRingDirLim _ Sys dlT
     & LmoduleDirLim _ Sys dlT
   }.
@@ -888,11 +885,11 @@ HB.structure Definition AlgebraDirLim
 HB.structure Definition ComSemiAlgebraDirLim
     (R : nzSemiRingType)
     disp (I : dirType disp)
-    (Obj : I -> comSemiAlgType R)
+    (Obj : I -> comNzSemiAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
   := {
-    dlT of GRing.ComSemiAlgebra R dlT
+    dlT of GRing.ComNzSemiAlgebra R dlT
     & SemiAlgebraDirLim R Sys dlT
   }.
 
@@ -901,11 +898,11 @@ HB.structure Definition ComSemiAlgebraDirLim
 HB.structure Definition ComAlgebraDirLim
     (R : nzRingType)
     disp (I : dirType disp)
-    (Obj : I -> comAlgType R)
+    (Obj : I -> comNzAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
   := {
-    dlT of GRing.ComAlgebra R dlT
+    dlT of GRing.ComNzAlgebra R dlT
     & AlgebraDirLim R Sys dlT
   }.
 
@@ -949,13 +946,13 @@ HB.factory Record DirLim_isNmoduleDirLim
     (Obj : I -> nmodType)
     (bonding : forall i j, i <= j -> {additive Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> nmodType)
     (bonding : forall i j, i <= j -> {additive Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isNmoduleDirLim _ _ _ _ Sys dlT.
+  dlT & DirLim_isNmoduleDirLim _ _ _ _ Sys dlT.
 
 Implicit Type x y : dlT.
 
@@ -1016,13 +1013,13 @@ HB.factory Record NmoduleDirLim_isZmoduleDirLim
     (Obj : I -> zmodType)
     (bonding : forall i j, i <= j -> {additive Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of NmoduleDirLim _ Sys dlT := {}.
+  dlT & NmoduleDirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> zmodType)
     (bonding : forall i j, i <= j -> {additive Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of NmoduleDirLim_isZmoduleDirLim _ _ _ _ Sys dlT.
+  dlT & NmoduleDirLim_isZmoduleDirLim _ _ _ _ Sys dlT.
 
 Implicit Type x y : dlT.
 
@@ -1054,13 +1051,13 @@ HB.factory Record DirLim_isZmoduleDirLim
     (Obj : I -> zmodType)
     (bonding : forall i j, i <= j -> {additive Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> zmodType)
     (bonding : forall i j, i <= j -> {additive Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isZmoduleDirLim _ _ _ _ Sys dlT.
+  dlT & DirLim_isZmoduleDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   DirLim_isNmoduleDirLim.Build _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
@@ -1073,13 +1070,13 @@ HB.factory Record NmoduleDirLim_isPzSemiRingDirLim
     (Obj : I -> pzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of NmoduleDirLim _ Sys dlT := {}.
+  dlT & NmoduleDirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> pzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of NmoduleDirLim_isPzSemiRingDirLim _ _ _ _ Sys dlT.
+  dlT & NmoduleDirLim_isPzSemiRingDirLim _ _ _ _ Sys dlT.
 
 Implicit Type x y : dlT.
 
@@ -1161,13 +1158,13 @@ HB.factory Record PzSemiRingDirLim_isNzSemiRingDirLim
     (Obj : I -> nzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of PzSemiRingDirLim _ Sys dlT := {}.
+  dlT & PzSemiRingDirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> nzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of PzSemiRingDirLim_isNzSemiRingDirLim _ _ _ _ Sys dlT.
+  dlT & PzSemiRingDirLim_isNzSemiRingDirLim _ _ _ _ Sys dlT.
 
 Fact dl1_neq0 : 1 != 0 :> dlT.
 Proof.
@@ -1186,13 +1183,13 @@ HB.factory Record DirLim_isPzSemiRingDirLim
     (Obj : I -> pzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> pzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isPzSemiRingDirLim _ _ _ _ Sys dlT.
+  dlT & DirLim_isPzSemiRingDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   DirLim_isNmoduleDirLim.Build _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
@@ -1205,13 +1202,13 @@ HB.factory Record DirLim_isNzSemiRingDirLim
     (Obj : I -> nzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> nzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isNzSemiRingDirLim _ _ _ _ Sys dlT.
+  dlT & DirLim_isNzSemiRingDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   DirLim_isNmoduleDirLim.Build _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
@@ -1226,13 +1223,13 @@ HB.factory Record PzSemiRingDirLim_isPzRingDirLim
     (Obj : I -> pzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of PzSemiRingDirLim _ Sys dlT := {}.
+  dlT & PzSemiRingDirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> pzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of PzSemiRingDirLim_isPzRingDirLim _ _ _ _ Sys dlT.
+  dlT & PzSemiRingDirLim_isPzRingDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   NmoduleDirLim_isZmoduleDirLim.Build _ _ _ _ Sys dlT.
 HB.end.
@@ -1243,13 +1240,13 @@ HB.factory Record NzSemiRingDirLim_isNzRingDirLim
     (Obj : I -> nzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of NzSemiRingDirLim _ Sys dlT := {}.
+  dlT & NzSemiRingDirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> nzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of NzSemiRingDirLim_isNzRingDirLim _ _ _ _ Sys dlT.
+  dlT & NzSemiRingDirLim_isNzRingDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   NmoduleDirLim_isZmoduleDirLim.Build _ _ _ _ Sys dlT.
 HB.end.
@@ -1260,13 +1257,13 @@ HB.factory Record DirLim_isPzRingDirLim
     (Obj : I -> pzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> pzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isPzRingDirLim _ _ _ _ Sys dlT.
+  dlT & DirLim_isPzRingDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   DirLim_isPzSemiRingDirLim.Build _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
@@ -1279,13 +1276,13 @@ HB.factory Record DirLim_isNzRingDirLim
     (Obj : I -> nzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> nzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isNzRingDirLim _ _ _ _ Sys dlT.
+  dlT & DirLim_isNzRingDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   DirLim_isNzSemiRingDirLim.Build _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
@@ -1298,13 +1295,13 @@ HB.factory Record PzSemiRingDirLim_isComPzSemiRingDirLim
     (Obj : I -> comPzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of PzSemiRingDirLim _ Sys dlT := {}.
+  dlT & PzSemiRingDirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> comPzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of PzSemiRingDirLim_isComPzSemiRingDirLim _ _ _ _ Sys dlT.
+  dlT & PzSemiRingDirLim_isComPzSemiRingDirLim _ _ _ _ Sys dlT.
 
 Implicit Type x y : dlT.
 
@@ -1314,7 +1311,7 @@ have [i u v <-{x} <-{y}] := dirlim2P x y.
 by rewrite -!rmorphM mulrC.
 Qed.
 HB.instance Definition _ :=
-  GRing.PzSemiRing_hasCommutativeMul.Build dlT dlmulC.
+  GRing.SemiRing_hasCommutativeMul.Build dlT dlmulC.
 HB.end.
 
 
@@ -1323,13 +1320,13 @@ HB.factory Record NzSemiRingDirLim_isComNzSemiRingDirLim
     (Obj : I -> comNzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of NzSemiRingDirLim _ Sys dlT := {}.
+  dlT & NzSemiRingDirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> comNzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of NzSemiRingDirLim_isComNzSemiRingDirLim _ _ _ _ Sys dlT.
+  dlT & NzSemiRingDirLim_isComNzSemiRingDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   PzSemiRingDirLim_isComPzSemiRingDirLim.Build _ _ _ _ Sys dlT.
 HB.end.
@@ -1340,13 +1337,13 @@ HB.factory Record DirLim_isComPzSemiRingDirLim
     (Obj : I -> comPzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> comPzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isComPzSemiRingDirLim _ _ _ _ Sys dlT.
+  dlT & DirLim_isComPzSemiRingDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   DirLim_isPzSemiRingDirLim.Build _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
@@ -1359,13 +1356,13 @@ HB.factory Record DirLim_isComNzSemiRingDirLim
     (Obj : I -> comNzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> comNzSemiRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isComNzSemiRingDirLim _ _ _ _ Sys dlT.
+  dlT & DirLim_isComNzSemiRingDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   DirLim_isComPzSemiRingDirLim.Build _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
@@ -1378,13 +1375,13 @@ HB.factory Record PzRingDirLim_isComPzRingDirLim
     (Obj : I -> comPzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of PzRingDirLim _ Sys dlT := {}.
+  dlT & PzRingDirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> comPzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of PzRingDirLim_isComPzRingDirLim _ _ _ _ Sys dlT.
+  dlT & PzRingDirLim_isComPzRingDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   PzSemiRingDirLim_isComPzSemiRingDirLim.Build _ _ _ _ Sys dlT.
 HB.end.
@@ -1395,13 +1392,13 @@ HB.factory Record NzRingDirLim_isComNzRingDirLim
     (Obj : I -> comNzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of NzRingDirLim _ Sys dlT := {}.
+  dlT & NzRingDirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> comNzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of NzRingDirLim_isComNzRingDirLim _ _ _ _ Sys dlT.
+  dlT & NzRingDirLim_isComNzRingDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   NzSemiRingDirLim_isComNzSemiRingDirLim.Build _ _ _ _ Sys dlT.
 HB.end.
@@ -1412,13 +1409,13 @@ HB.factory Record DirLim_isComPzRingDirLim
     (Obj : I -> comPzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> comPzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isComPzRingDirLim _ _ _ _ Sys dlT.
+  dlT & DirLim_isComPzRingDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   DirLim_isPzRingDirLim.Build _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
@@ -1431,13 +1428,13 @@ HB.factory Record DirLim_isComNzRingDirLim
     (Obj : I -> comNzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> comNzRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isComNzRingDirLim _ _ _ _ Sys dlT.
+  dlT & DirLim_isComNzRingDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   DirLim_isNzRingDirLim.Build _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
@@ -1450,7 +1447,7 @@ HB.factory Record NzRingDirLim_isUnitRingDirLim
     (Obj : I -> unitRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of NzRingDirLim _ Sys dlT := {
+  dlT & NzRingDirLim _ Sys dlT := {
     dlunit : dlT -> bool;
     dlunit_decP x : reflect
       (exists i (u : Obj i), 'inj[dlT] u = x /\ u \is a GRing.unit)
@@ -1461,7 +1458,7 @@ HB.builders Context
     (Obj : I -> unitRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of NzRingDirLim_isUnitRingDirLim _ _ _ _ Sys dlT.
+  dlT & NzRingDirLim_isUnitRingDirLim _ _ _ _ Sys dlT.
 
 Implicit Type x y : dlT.
 
@@ -1528,13 +1525,13 @@ HB.factory Record UnitRingDirLim_isComUnitRingDirLim
     (Obj : I -> comUnitRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of UnitRingDirLim _ Sys dlT := {}.
+  dlT & UnitRingDirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> comUnitRingType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of UnitRingDirLim_isComUnitRingDirLim _ _ _ _ Sys dlT.
+  dlT & UnitRingDirLim_isComUnitRingDirLim _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   NzRingDirLim_isComNzRingDirLim.Build _ _ _ _ Sys dlT.
 HB.end.
@@ -1545,13 +1542,13 @@ HB.factory Record ComUnitRingDirLim_isIntegralDirLim
     (Obj : I -> idomainType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of ComUnitRingDirLim _ Sys dlT := {}.
+  dlT & ComUnitRingDirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> idomainType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of ComUnitRingDirLim_isIntegralDirLim _ _ _ _ Sys dlT.
+  dlT & ComUnitRingDirLim_isIntegralDirLim _ _ _ _ Sys dlT.
 
 Implicit Type x y : dlT.
 
@@ -1573,13 +1570,13 @@ HB.factory Record IDomainDirLim_isFieldDirLim
     (Obj : I -> fieldType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of IDomainDirLim _ Sys dlT := {}.
+  dlT & IDomainDirLim _ Sys dlT := {}.
 HB.builders Context
     disp (I : dirType disp)
     (Obj : I -> fieldType)
     (bonding : forall i j, i <= j -> {rmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of IDomainDirLim_isFieldDirLim _ _ _ _ Sys dlT.
+  dlT & IDomainDirLim_isFieldDirLim _ _ _ _ Sys dlT.
 
 Fact dirlim_field_axiom : GRing.field_axiom dlT.
 Proof.
@@ -1599,14 +1596,14 @@ HB.factory Record NmoduleDirLim_isLSemiModuleDirLim
     (Obj : I -> lSemiModType R)
     (bonding : forall i j, i <= j -> {linear Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of NmoduleDirLim _ Sys dlT := {}.
+  dlT & NmoduleDirLim _ Sys dlT := {}.
 HB.builders Context
     (R : pzSemiRingType)
     disp (I : dirType disp)
     (Obj : I -> lSemiModType R)
     (bonding : forall i j, i <= j -> {linear Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of NmoduleDirLim_isLSemiModuleDirLim R _ _ _ _ Sys dlT.
+  dlT & NmoduleDirLim_isLSemiModuleDirLim R _ _ _ _ Sys dlT.
 
 Implicit Type x y : dlT.
 
@@ -1664,14 +1661,14 @@ HB.factory Record ZmoduleDirLim_isLmoduleDirLim
     (Obj : I -> lmodType R)
     (bonding : forall i j, i <= j -> {linear Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of ZmoduleDirLim _ Sys dlT := {}.
+  dlT & ZmoduleDirLim _ Sys dlT := {}.
 HB.builders Context
     (R : pzRingType)
     disp (I : dirType disp)
     (Obj : I -> lmodType R)
     (bonding : forall i j, i <= j -> {linear Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of ZmoduleDirLim_isLmoduleDirLim R _ _ _ _ Sys dlT.
+  dlT & ZmoduleDirLim_isLmoduleDirLim R _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   NmoduleDirLim_isLSemiModuleDirLim.Build R _ _ _ _ Sys dlT.
 HB.end.
@@ -1683,14 +1680,14 @@ HB.factory Record DirLim_isLmoduleDirLim
     (Obj : I -> lmodType R)
     (bonding : forall i j, i <= j -> {linear Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     (R : pzRingType)
     disp (I : dirType disp)
     (Obj : I -> lmodType R)
     (bonding : forall i j, i <= j -> {linear Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isLmoduleDirLim R _ _ _ _ Sys dlT.
+  dlT & DirLim_isLmoduleDirLim R _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   DirLim_isZmoduleDirLim.Build _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
@@ -1701,17 +1698,17 @@ HB.end.
 HB.factory Record LSemiModuleDirLim_isLSemiAlgebraDirLim
     (R : nzSemiRingType)
     disp (I : dirType disp)
-    (Obj : I -> lSemiAlgType R)
+    (Obj : I -> nzLSemiAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of LSemiModuleDirLim _ Sys dlT := {}.
+  dlT & LSemiModuleDirLim _ Sys dlT := {}.
 HB.builders Context
     (R : nzSemiRingType)
     disp (I : dirType disp)
-    (Obj : I -> lSemiAlgType R)
+    (Obj : I -> nzLSemiAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of LSemiModuleDirLim_isLSemiAlgebraDirLim R _ _ _ _ Sys dlT.
+  dlT & LSemiModuleDirLim_isLSemiAlgebraDirLim R _ _ _ _ Sys dlT.
 
 Implicit Type (x y : dlT) (r : R).
 
@@ -1733,17 +1730,17 @@ HB.end.
 HB.factory Record LmoduleDirLim_isLalgebraDirLim
     (R : nzRingType)
     disp (I : dirType disp)
-    (Obj : I -> lalgType R)
+    (Obj : I -> nzLalgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of LmoduleDirLim _ Sys dlT := {}.
+  dlT & LmoduleDirLim _ Sys dlT := {}.
 HB.builders Context
     (R : nzRingType)
     disp (I : dirType disp)
-    (Obj : I -> lalgType R)
+    (Obj : I -> nzLalgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of LmoduleDirLim_isLalgebraDirLim R _ _ _ _ Sys dlT.
+  dlT & LmoduleDirLim_isLalgebraDirLim R _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   LSemiModuleDirLim_isLSemiAlgebraDirLim.Build R _ _ _ _ Sys dlT.
 HB.end.
@@ -1752,17 +1749,17 @@ HB.end.
 HB.factory Record DirLim_isLalgebraDirLim
     (R : nzRingType)
     disp (I : dirType disp)
-    (Obj : I -> lalgType R)
+    (Obj : I -> nzLalgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     (R : nzRingType)
     disp (I : dirType disp)
-    (Obj : I -> lalgType R)
+    (Obj : I -> nzLalgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isLalgebraDirLim R _ _ _ _ Sys dlT.
+  dlT & DirLim_isLalgebraDirLim R _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   DirLim_isLmoduleDirLim.Build R _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
@@ -1773,17 +1770,17 @@ HB.end.
 HB.factory Record LSemiAlgebraDirLim_isSemiAlgebraDirLim
     (R : nzSemiRingType)
     disp (I : dirType disp)
-    (Obj : I -> semiAlgType R)
+    (Obj : I -> nzSemiAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of LSemiAlgebraDirLim _ Sys dlT := {}.
+  dlT & LSemiAlgebraDirLim _ Sys dlT := {}.
 HB.builders Context
     (R : nzSemiRingType)
     disp (I : dirType disp)
-    (Obj : I -> semiAlgType R)
+    (Obj : I -> nzSemiAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of LSemiAlgebraDirLim_isSemiAlgebraDirLim R _ _ _ _ Sys dlT.
+  dlT & LSemiAlgebraDirLim_isSemiAlgebraDirLim R _ _ _ _ Sys dlT.
 
 Implicit Type (x y : dlT) (r : R).
 
@@ -1800,17 +1797,17 @@ HB.end.
 HB.factory Record LalgebraDirLim_isAlgebraDirLim
     (R : nzRingType)
     disp (I : dirType disp)
-    (Obj : I -> algType R)
+    (Obj : I -> nzAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of LalgebraDirLim _ Sys dlT := {}.
+  dlT & LalgebraDirLim _ Sys dlT := {}.
 HB.builders Context
     (R : nzRingType)
     disp (I : dirType disp)
-    (Obj : I -> algType R)
+    (Obj : I -> nzAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of LalgebraDirLim_isAlgebraDirLim R _ _ _ _ Sys dlT.
+  dlT & LalgebraDirLim_isAlgebraDirLim R _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   LSemiAlgebraDirLim_isSemiAlgebraDirLim.Build R _ _ _ _ Sys dlT.
 HB.end.
@@ -1819,17 +1816,17 @@ HB.end.
 HB.factory Record DirLim_isAlgebraDirLim
     (R : nzRingType)
     disp (I : dirType disp)
-    (Obj : I -> algType R)
+    (Obj : I -> nzAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim _ Sys dlT := {}.
+  dlT & DirLim _ Sys dlT := {}.
 HB.builders Context
     (R : nzRingType)
     disp (I : dirType disp)
-    (Obj : I -> algType R)
+    (Obj : I -> nzAlgType R)
     (bonding : forall i j, i <= j -> {lrmorphism Obj i -> Obj j})
     (Sys : is_dirsys bonding)
-  dlT of DirLim_isAlgebraDirLim R _ _ _ _ Sys dlT.
+  dlT & DirLim_isAlgebraDirLim R _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
   DirLim_isLalgebraDirLim.Build R _ _ _ _ Sys dlT.
 HB.instance Definition _ :=
